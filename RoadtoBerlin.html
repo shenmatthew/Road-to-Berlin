@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Road to Berlin</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&amp;family=IBM+Plex+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+  html, body { height: 100%; margin: 0; }
+  * { font-family: 'IBM Plex Mono', monospace; }
+  .font-typewriter { font-family: 'Special Elite', cursive; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scanline { 0% { top: -100%; } 100% { top: 100%; } }
+  @keyframes pulse { 0% { r: 6px; opacity: 0.8; } 50% { r: 12px; opacity: 0.3; } 100% { r: 18px; opacity: 0; } }
+  .anim-fade { animation: fadeIn 0.5s ease forwards; }
+  .scanline-overlay::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 200%;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    animation: scanline 8s linear infinite; pointer-events: none;
+  }
+  .btn-military {
+    background: #4a5d23; color: #e8e0c8; border: 2px solid #3a4a1a;
+    padding: 10px 24px; font-family: 'IBM Plex Mono', monospace; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; text-transform: uppercase; font-size: 13px; letter-spacing: 1px;
+  }
+  .btn-military:hover { background: #5a7028; transform: translateY(-1px); }
+  .btn-military:active { transform: translateY(1px); }
+  .btn-military:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-danger { background: #8b2020; border-color: #6b1515; }
+  .btn-danger:hover { background: #a52a2a; }
+  .health-bar { height: 6px; border-radius: 3px; transition: width 0.5s ease; }
+  .log-entry { border-left: 3px solid #4a5d23; padding-left: 12px; margin-bottom: 8px; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #1a1a14; }
+  ::-webkit-scrollbar-thumb { background: #4a5d23; border-radius: 3px; }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-[#1a1a14] text-[#e8e0c8] overflow-hidden">
+  <div id="app" class="h-full w-full relative scanline-overlay overflow-auto">
+   <!-- TITLE SCREEN -->
+   <div id="screen-title" class="h-full flex flex-col items-center justify-center p-6 text-center">
+    <div class="mb-2 text-[#4a5d23] text-xs uppercase tracking-[6px]">
+     — A Squad's Journey —
+    </div>
+    <h1 id="main-title" class="font-typewriter text-5xl md:text-7xl mb-4 text-[#c4a44a]" style="text-shadow: 0 0 30px rgba(196,164,74,0.3)">Road to Berlin</h1>
+    <div class="w-32 h-[2px] bg-[#4a5d23] mb-6"></div>
+    <p class="text-sm text-[#8a8268] max-w-md mb-2">June 6, 1944 — The largest amphibious invasion in history.</p>
+    <p class="text-sm text-[#8a8268] max-w-md mb-1">Lead your squad from the beaches of Normandy to Berlin.</p>
+    <p class="text-sm text-[#c4a44a] max-w-md mb-8">⏰ Reach Berlin before the Soviets do on May 8th, 1945</p>
+    <div class="mb-4">
+     <label class="text-xs uppercase tracking-widest text-[#6b6650] block mb-2">Squad Name</label> <input id="input-squad-name" type="text" value="Baker Squad" maxlength="24" class="bg-[#2a2a20] border-2 border-[#3a3a2a] text-[#e8e0c8] px-4 py-2 text-center w-64 focus:outline-none focus:border-[#4a5d23]">
+    </div>
+    <div class="mb-6 text-sm"><label class="text-xs uppercase tracking-widest text-[#6b6650] block mb-3">Squad Members</label>
+     <div class="grid grid-cols-5 gap-2 max-w-2xl mx-auto"><input id="soldier-1" type="text" value="Davis" maxlength="16" class="bg-[#2a2a20] border-2 border-[#3a3a2a] text-[#e8e0c8] px-2 py-1 text-center text-xs focus:outline-none focus:border-[#4a5d23]" placeholder="SGT"> <input id="soldier-2" type="text" value="Murphy" maxlength="16" class="bg-[#2a2a20] border-2 border-[#3a3a2a] text-[#e8e0c8] px-2 py-1 text-center text-xs focus:outline-none focus:border-[#4a5d23]" placeholder="CPL"> <input id="soldier-3" type="text" value="Romano" maxlength="16" class="bg-[#2a2a20] border-2 border-[#3a3a2a] text-[#e8e0c8] px-2 py-1 text-center text-xs focus:outline-none focus:border-[#4a5d23]" placeholder="PVT"> <input id="soldier-4" type="text" value="Kowalski" maxlength="16" class="bg-[#2a2a20] border-2 border-[#3a3a2a] text-[#e8e0c8] px-2 py-1 text-center text-xs focus:outline-none focus:border-[#4a5d23]" placeholder="PVT"> <input id="soldier-5" type="text" value="Jefferson" maxlength="16" class="bg-[#2a2a20] border-2 border-[#3a3a2a] text-[#e8e0c8] px-2 py-1 text-center text-xs focus:outline-none focus:border-[#4a5d23]" placeholder="PVT">
+     </div>
+    </div><button class="btn-military text-lg px-10 py-3" onclick="startGame()"> <i data-lucide="crosshair" class="inline w-5 h-5 mr-2 align-middle"></i>Begin Campaign </button>
+    <div class="mt-8 text-[#4a4a3a] text-xs">
+     Inspired by The Oregon Trail
+    </div>
+   </div><!-- GAME SCREEN -->
+   <div id="screen-game" class="h-full hidden flex flex-col">
+    <!-- Top Bar -->
+    <div id="top-bar" class="bg-[#222218] border-b-2 border-[#333328] px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+     <div class="flex items-center gap-4">
+      <span id="hud-date" class="text-[#c4a44a] font-bold">June 6, 1944</span> <span id="hud-location" class="text-[#8a8268]">Omaha Beach</span>
+     </div>
+     <div class="flex items-center gap-4">
+      <span id="hud-squad-name" class="text-[#6b6650]">Baker Squad</span> <span id="hud-distance" class="text-[#ffffff] font-bold">0 / 1,050 km</span> <span id="hud-rations" class="text-[#7ae87a] font-bold"><i data-lucide="package" class="inline w-3 h-3 mr-1"></i>Rations: 20</span> <span id="hud-ammo" class="text-[#ffd700] font-bold"><i data-lucide="zap" class="inline w-3 h-3 mr-1"></i>Ammo: 30</span> <span id="hud-morale" class="text-[#ff6b6b] font-bold"><i data-lucide="heart" class="inline w-3 h-3 mr-1"></i>Morale: 80</span>
+     </div>
+    </div><!-- Main Content Area -->
+    <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+     <!-- Left: Squad Panel + Map Toggle -->
+     <div id="squad-panel" class="md:w-72 w-full bg-[#1e1e16] border-r border-[#333328] overflow-y-auto p-4 flex-shrink-0 flex flex-col">
+      <button class="btn-military w-full mb-3" onclick="toggleMap()"><i data-lucide="map" class="inline w-4 h-4 mr-1"></i>Campaign Map</button>
+      <div class="text-xs uppercase tracking-widest text-[#4a5d23] mb-3 flex items-center gap-2">
+       <i data-lucide="users" class="w-4 h-4"></i> Squad Roster
+      </div>
+      <div id="squad-roster" class="flex-1 overflow-y-auto"></div>
+     </div><!-- Right: Event / Action Area -->
+     <div class="flex-1 flex flex-col overflow-hidden">
+      <!-- Event Log -->
+      <div id="event-log" class="flex-1 overflow-y-auto p-4 space-y-2"></div><!-- Action Buttons -->
+      <div id="action-area" class="bg-[#222218] border-t-2 border-[#333328] p-4">
+       <div id="action-buttons" class="flex flex-wrap gap-2"></div>
+      </div>
+     </div>
+    </div>
+   </div><!-- GAME OVER -->
+   <div id="screen-gameover" class="h-full hidden flex flex-col items-center justify-center p-6 text-center">
+    <div id="gameover-icon" class="text-6xl mb-4"></div>
+    <h2 id="gameover-title" class="font-typewriter text-4xl mb-4 text-[#c4a44a]"></h2>
+    <p id="gameover-text" class="text-[#8a8268] max-w-lg mb-6"></p>
+    <div id="gameover-stats" class="text-sm text-[#6b6650] mb-8"></div><button class="btn-military" onclick="resetGame()">New Campaign</button>
+   </div>
+  </div><!-- MAP MODAL -->
+  <div id="map-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+   <div class="bg-[#1a1a14] border-2 border-[#4a5d23] rounded max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="sticky top-0 bg-[#222218] border-b border-[#333328] px-6 py-4 flex justify-between items-center">
+     <h3 class="text-lg font-bold text-[#c4a44a]">Campaign Map — Normandy to Berlin</h3><button onclick="toggleMap()" class="btn-military p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div class="p-6">
+     <svg viewbox="0 0 900 600" class="w-full border border-[#333328] rounded bg-[#0a0a08]">
+      <!-- Background --> <rect width="900" height="600" fill="#0a0a08" /> <!-- Grid --> <defs>
+       <pattern id="grid" width="50" height="50" patternunits="userSpaceOnUse">
+        <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#333328" stroke-width="0.5" />
+       </pattern>
+      </defs> <rect width="900" height="600" fill="url(#grid)" /> <!-- EUROPE OUTLINE BACKDROP --> <!-- Atlantic Ocean / Water areas --> <path d="M 0 0 L 30 0 L 30 600 L 0 600 Z" fill="#0a1a2a" opacity="0.4" /> <!-- Western Europe Coast --> <path d="M 30 80 Q 35 100 40 150 Q 45 200 50 280 Q 48 380 45 500 L 40 550" stroke="#2a3a4a" stroke-width="1.5" fill="none" opacity="0.7" /> <!-- British Isles --> <path d="M 25 120 L 30 100 L 35 110 L 38 180 L 32 200 L 28 160 Z" stroke="#2a3a4a" stroke-width="1" fill="none" opacity="0.5" /> <!-- Scotland --> <path d="M 28 60 L 32 50 L 35 70 L 30 85 Z" stroke="#2a3a4a" stroke-width="1" fill="none" opacity="0.5" /> <!-- Scandinavia outline (top right) --> <path d="M 250 20 L 270 15 L 280 80 L 290 150 L 285 200 L 275 180 L 265 120 L 260 60 Z" stroke="#2a3a4a" stroke-width="1" fill="none" opacity="0.5" /> <!-- Eastern Europe border (right side) --> <path d="M 750 80 L 760 100 L 765 200 L 770 350 L 765 450 L 755 480 L 750 400 L 748 250 L 745 150 Z" stroke="#2a3a4a" stroke-width="1" fill="none" opacity="0.5" /> <!-- Mediterranean Sea (bottom) --> <rect x="0" y="520" width="900" height="80" fill="#0a1a2a" opacity="0.3" /> <!-- French border hint --> <path d="M 140 250 Q 160 280 170 350" stroke="#2a3a4a" stroke-width="0.8" fill="none" opacity="0.4" stroke-dasharray="2,2" /> <!-- German / Polish border hint --> <path d="M 620 150 L 630 200 L 635 350 L 630 450" stroke="#2a3a4a" stroke-width="0.8" fill="none" opacity="0.4" stroke-dasharray="2,2" /> <!-- Rhine River --> <path d="M 520 150 Q 530 200 540 300 Q 545 400 550 500" stroke="#2a4a6a" stroke-width="3" fill="none" opacity="0.6" /> <!-- Major Cities / Landmarks --> <!-- Normandy (Start) --> <circle cx="100" cy="180" r="6" fill="#5a8a3a" stroke="#e8e0c8" stroke-width="2" /> <text x="100" y="200" font-size="12" fill="#e8e0c8" text-anchor="middle" font-family="IBM Plex Mono">
+       Normandy
+      </text> <text x="100" y="212" font-size="10" fill="#8a8268" text-anchor="middle">
+       D-Day
+      </text> <!-- Paris --> <circle cx="150" cy="250" r="5" fill="#8a8268" stroke="#e8e0c8" stroke-width="1.5" /> <text x="150" y="270" font-size="11" fill="#e8e0c8" text-anchor="middle" font-family="IBM Plex Mono">
+       Paris
+      </text> <!-- Rhine Crossing --> <circle cx="520" cy="220" r="5" fill="#8a8268" stroke="#e8e0c8" stroke-width="1.5" /> <text x="520" y="200" font-size="11" fill="#e8e0c8" text-anchor="middle" font-family="IBM Plex Mono">
+       Rhine
+      </text> <!-- Berlin (Destination) --> <circle cx="650" cy="150" r="8" fill="#c44a4a" stroke="#e8e0c8" stroke-width="2" /> <text x="650" y="130" font-size="12" fill="#e8e0c8" text-anchor="middle" font-family="IBM Plex Mono">
+       Berlin
+      </text> <text x="650" y="142" font-size="10" fill="#c4a44a" text-anchor="middle">
+       TARGET
+      </text> <!-- Route Path (dashed line) --> <path d="M 100 180 L 150 250 L 520 220 L 650 150" stroke="#4a5d23" stroke-width="2" stroke-dasharray="5,5" fill="none" opacity="0.7" /> <!-- Squad Current Position (pulsing dot) --> <circle id="squad-dot" cx="100" cy="180" r="6" fill="#7ae87a" stroke="#e8e0c8" stroke-width="2" /> <circle id="squad-pulse" cx="100" cy="180" r="6" fill="none" stroke="#7ae87a" stroke-width="1" opacity="0.5" />
+     </svg>
+     <div class="mt-4 grid grid-cols-2 gap-4 text-sm">
+      <div>
+       <div class="text-[#c4a44a] font-bold mb-2">
+        Legend
+       </div>
+       <div class="space-y-2 text-[#8a8268]">
+        <div><span class="inline-block w-3 h-3 bg-[#5a8a3a] mr-2 rounded-full"></span>Reached Landmark
+        </div>
+        <div><span class="inline-block w-3 h-3 bg-[#8a8268] mr-2 rounded-full"></span>Unexplored
+        </div>
+        <div><span class="inline-block w-3 h-3 bg-[#c44a4a] mr-2 rounded-full"></span>Berlin (Goal)
+        </div>
+        <div><span class="inline-block w-3 h-3 bg-[#7ae87a] mr-2 rounded-full"></span>Squad Position
+        </div>
+       </div>
+      </div>
+      <div>
+       <div class="text-[#c4a44a] font-bold mb-2">
+        Progress
+       </div>
+       <div id="map-progress" class="text-[#8a8268]">
+        0 / 1,050 km
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+// ========== GAME STATE ==========
+const TOTAL_DISTANCE = 1050;
+const LANDMARKS = [
+  { km: 0, name: "D-Day, Normandy", date: "June 6, 1944" },
+  { km: 210, name: "French Countryside", date: "" },
+  { km: 420, name: "Paris", date: "" },
+  { km: 630, name: "Germany", date: "" },
+  { km: 840, name: "Rhine Crossing", date: "" },
+  { km: 1050, name: "Berlin", date: "" }
+];
+
+const RANKS_FULL = ["Sergeant", "Corporal", "Private", "Private", "Private"];
+const RANKS_SHORT = ["SGT", "CPL", "PVT", "PVT", "PVT"];
+
+let state = {};
+let retreatGraceCounter = 0; // Days left before increased pursuit
+
+function getSoldierNames() {
+  return [
+    document.getElementById('soldier-1')?.value || 'Davis',
+    document.getElementById('soldier-2')?.value || 'Murphy',
+    document.getElementById('soldier-3')?.value || 'Romano',
+    document.getElementById('soldier-4')?.value || 'Kowalski',
+    document.getElementById('soldier-5')?.value || 'Jefferson'
+  ];
+}
+
+function initState() {
+  const names = getSoldierNames();
+  state = {
+    screen: 'title',
+    day: 0,
+    km: 0,
+    rations: 20,
+    ammo: 30,
+    morale: 80,
+    soldiers: names.map((name, i) => ({
+      name, rank: RANKS_SHORT[i], rankFull: RANKS_FULL[i], health: 100, alive: true,
+      status: 'healthy', wounds: 0
+    })),
+    log: [],
+    currentEvent: null,
+    gameOver: false,
+    resting: false,
+    landmarkIdx: 0,
+    pendingChoice: null,
+    foragedToday: false
+  };
+}
+
+function getDate() {
+  const base = new Date(1944, 5, 6);
+  base.setDate(base.getDate() + state.day);
+  return base.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+function getCurrentLandmark() {
+  let lm = LANDMARKS[0];
+  for (const l of LANDMARKS) {
+    if (state.km >= l.km) lm = l;
+  }
+  return lm;
+}
+
+function aliveSoldiers() { return state.soldiers.filter(s => s.alive); }
+
+// ========== EVENTS ==========
+const EVENTS = [
+  {
+    type: 'combat', weight: 40,
+    variants: [
+      { text: "German patrol spotted ahead! Your squad engages in a firefight.", ammoCost: [9,15], woundChance: 0.35, killChance: 0.08 },
+      { text: "Enemy MG nest pins down the squad! You must assault or find a way around.", ammoCost: [11,19], woundChance: 0.4, killChance: 0.12 },
+      { text: "Sniper fire from a church tower! The squad scrambles for cover.", ammoCost: [8,13], woundChance: 0.3, killChance: 0.1 },
+      { text: "Ambush! Wehrmacht soldiers open fire from the tree line.", ammoCost: [13,21], woundChance: 0.45, killChance: 0.15 },
+      { text: "A Panzer column rolls through — your squad must hold position and engage.", ammoCost: [15,23], woundChance: 0.5, killChance: 0.18 }
+    ]
+  },
+  {
+    type: 'scavenge', weight: 18,
+    variants: [
+      { text: "You find an abandoned German supply depot.", rations: [2,6], ammo: [1,3] },
+      { text: "A downed supply plane has scattered crates nearby.", rations: [3,5], ammo: [0,2] },
+      { text: "Friendly forces share some of their provisions.", rations: [2,4], ammo: [0,1] },
+      { text: "An abandoned farmhouse yields hidden supplies.", rations: [3,7], ammo: [1,2] }
+    ]
+  },
+  {
+    type: 'weather', weight: 12,
+    variants: [
+      { text: "Torrential rain turns roads to mud. Progress slows to a crawl.", kmPenalty: [5,15], moraleCost: [3,8] },
+      { text: "Heavy fog rolls in. The squad advances cautiously.", kmPenalty: [3,10], moraleCost: [2,5] },
+      { text: "Freezing temperatures set in. Frostbite threatens the squad.", moraleCost: [5,12], woundChance: 0.15 }
+    ]
+  },
+  {
+    type: 'morale', weight: 15,
+    variants: [
+      { text: "Mail from home arrives! The squad's spirits soar.", moraleBoost: [8,15] },
+      { text: "A local family offers hot food and shelter for the night.", moraleBoost: [5,10], rationBoost: [1,3] },
+      { text: "News of Allied victories on other fronts lifts spirits.", moraleBoost: [5,12] },
+      { text: "The squad shares stories around a small fire. Bonds strengthen.", moraleBoost: [3,8] }
+    ]
+  },
+  {
+    type: 'disease', weight: 10,
+    variants: [
+      { text: "Dysentery spreads through the squad from contaminated water.", healthCost: [8,20], moraleCost: [5,10] },
+      { text: "Trench foot afflicts several members. Movement is painful.", healthCost: [5,15], moraleCost: [3,8] },
+      { text: "Exhaustion takes its toll. The squad is wearing thin.", healthCost: [5,12], moraleCost: [4,8] }
+    ]
+  },
+  {
+    type: 'choice', weight: 20,
+    variants: [
+      {
+        text: "A fork in the road: the main road is faster but exposed. A forest path offers cover but takes longer.",
+        options: [
+          { label: "Main Road", effect: { kmBonus: 15, woundChance: 0.25, ammoCost: 3 } },
+          { label: "Forest Path", effect: { kmBonus: 5, moraleCost: 3 } }
+        ]
+      },
+      {
+        text: "Civilians report a German weapons cache nearby, but it may be booby-trapped.",
+        options: [
+          { label: "Investigate", effect: { ammoGain: 8, woundChance: 0.3, killChance: 0.05 } },
+          { label: "Pass By", effect: {} }
+        ]
+      },
+      {
+        text: "A wounded German soldier begs for help. Your medic could treat him for intel.",
+        options: [
+          { label: "Help Him", effect: { rationCost: 2, moraleBoost: 5, kmBonus: 10 } },
+          { label: "Leave Him", effect: { moraleCost: 5 } }
+        ]
+      },
+      {
+        text: "Allied command requests your squad scout a nearby town for enemy positions.",
+        options: [
+          { label: "Accept Mission", effect: { ammoCost: 4, woundChance: 0.2, ammoGain: 6, rationGain: 4, moraleBoost: 8 } },
+          { label: "Decline", effect: { moraleCost: 6 } }
+        ]
+      }
+    ]
+  }
+];
+
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr) { return arr[rand(0, arr.length - 1)]; }
+
+function rollEvent() {
+  const totalWeight = EVENTS.reduce((s, e) => s + e.weight, 0);
+  let r = Math.random() * totalWeight;
+  for (const e of EVENTS) {
+    r -= e.weight;
+    if (r <= 0) {
+      const variant = pick(e.variants);
+      return { type: e.type, ...variant };
+    }
+  }
+  return { type: 'nothing', text: "The squad advances without incident." };
+}
+
+// ========== APPLY EFFECTS ==========
+function applyEffect(effect) {
+  const results = [];
+  if (effect.kmBonus) { state.km += effect.kmBonus; results.push(`Advanced ${effect.kmBonus} km.`); }
+  if (effect.kmPenalty) { const p = Array.isArray(effect.kmPenalty) ? rand(...effect.kmPenalty) : effect.kmPenalty; state.km = Math.max(0, state.km - p); results.push(`Lost ${p} km of progress.`); }
+  if (effect.ammoCost) { const c = Array.isArray(effect.ammoCost) ? rand(...effect.ammoCost) : effect.ammoCost; state.ammo = Math.max(0, state.ammo - c); results.push(`Used ${c} ammo.`); }
+  if (effect.ammoGain) { const g = Array.isArray(effect.ammoGain) ? rand(...effect.ammoGain) : effect.ammoGain; state.ammo += g; results.push(`Found ${g} ammo.`); }
+  if (effect.rationCost) { const c = Array.isArray(effect.rationCost) ? rand(...effect.rationCost) : effect.rationCost; state.rations = Math.max(0, state.rations - c); results.push(`Used ${c} rations.`); }
+  if (effect.rationGain) { const g = Array.isArray(effect.rationGain) ? rand(...effect.rationGain) : effect.rationGain; state.rations += g; results.push(`Found ${g} rations.`); }
+  if (effect.moraleBoost) { const b = Array.isArray(effect.moraleBoost) ? rand(...effect.moraleBoost) : effect.moraleBoost; state.morale = Math.min(100, state.morale + b); results.push(`Morale +${b}.`); }
+  if (effect.moraleCost) { const c = Array.isArray(effect.moraleCost) ? rand(...effect.moraleCost) : effect.moraleCost; state.morale = Math.max(0, state.morale - c); results.push(`Morale -${c}.`); }
+  if (effect.healthCost) { const c = Array.isArray(effect.healthCost) ? rand(...effect.healthCost) : effect.healthCost; aliveSoldiers().forEach(s => { s.health = Math.max(0, s.health - rand(c*0.5, c)); if(s.health<=0) { s.alive=false; s.status='KIA'; results.push(`${s.name} has died.`); } }); }
+  if (effect.woundChance) { aliveSoldiers().forEach(s => { if(Math.random()<effect.woundChance) { const dmg=rand(25,45); s.health=Math.max(0,s.health-dmg); s.wounds++; s.status=s.health>0?'wounded':'KIA'; if(!s.health){s.alive=false; state.morale = Math.max(0, state.morale - 20); results.push(`${s.name} was killed in action. 💔 MORALE -20`);} else { results.push(`${s.name} was wounded (-${dmg} HP).`);} }}); }
+  if (effect.killChance) { aliveSoldiers().forEach(s => { if(Math.random()<effect.killChance*0.3) { s.alive=false; s.health=0; s.status='KIA'; state.morale = Math.max(0, state.morale - 20); results.push(`${s.name} was killed in action. 💔 MORALE -20`); }}); }
+  return results;
+}
+
+function executeCombatTactic(ev, tactic) {
+  const results = [];
+  
+  if (tactic === 'engage') {
+    // Direct firefight - high ammo cost, moderate casualties
+    let ammoCost = rand(...ev.ammoCost);
+    const squadSize = aliveSoldiers().length;
+    ammoCost = Math.ceil(ammoCost * (squadSize / 5));
+    state.ammo = Math.max(0, state.ammo - ammoCost);
+    results.push(`Expended ${ammoCost} ammo in firefight.`);
+    
+    const ammoMultiplier = state.ammo <= 0 ? 1.8 : 1;
+    let killedCount = 0;
+    aliveSoldiers().forEach(s => {
+      if (Math.random() < (ev.woundChance * ammoMultiplier)) {
+        const dmg = rand(28, 50);
+        s.health = Math.max(0, s.health - dmg);
+        s.wounds++;
+        if (s.health <= 0) { 
+          s.alive = false; 
+          s.status = 'KIA'; 
+          killedCount++;
+          results.push(`💀 ${s.name} was killed in action.`); 
+        }
+        else { 
+          s.status = 'wounded'; 
+          results.push(`🩸 ${s.name} took a hit (-${dmg} HP).`); 
+        }
+      }
+    });
+    
+    if (ev.killChance) {
+      aliveSoldiers().forEach(s => {
+        if (Math.random() < (ev.killChance * 0.2)) { 
+          s.alive=false; 
+          s.health=0; 
+          s.status='KIA'; 
+          killedCount++;
+          results.push(`💀 ${s.name} was killed in action.`); 
+        }
+      });
+    }
+    
+    if (killedCount > 0) {
+      state.morale = Math.max(0, state.morale - (killedCount * 20));
+      results.push(`💔 MORALE -${killedCount * 20}`);
+    }
+    
+    state.morale = Math.max(0, state.morale - rand(3, 8));
+    results.push("The squad emerges victorious but bruised.");
+    
+  } else if (tactic === 'flank') {
+    // Tactical flanking — HIGH RISK GAMBLE — 60% success rate
+    if (state.ammo < 6) {
+      // Insufficient ammo attempt — CATASTROPHIC FAILURE
+      results.push("❌ Insufficient ammo! The flanking maneuver collapses immediately!");
+      results.push("⚠️ The squad is caught in the open with no covering fire!");
+      
+      // Devastating casualties for ammo shortage
+      let killedCount = 0;
+      aliveSoldiers().forEach(s => {
+        if (Math.random() < (ev.woundChance * 2.5)) {
+          const dmg = rand(55, 85);
+          s.health = Math.max(0, s.health - dmg);
+          s.wounds++;
+          if (s.health <= 0) { 
+            s.alive = false; 
+            s.status = 'KIA'; 
+            killedCount++;
+            results.push(`💀 ${s.name} was killed in action.`); 
+          }
+          else { 
+            s.status = 'wounded'; 
+            results.push(`🩸 ${s.name} took a devastating hit (-${dmg} HP).`); 
+          }
+        }
+      });
+      
+      if (ev.killChance) {
+        aliveSoldiers().forEach(s => {
+          if (Math.random() < (ev.killChance * 0.4)) { 
+            s.alive=false; 
+            s.health=0; 
+            s.status='KIA'; 
+            killedCount++;
+            results.push(`💀 ${s.name} was killed in action.`); 
+          }
+        });
+      }
+      
+      if (killedCount > 0) {
+        state.morale = Math.max(0, state.morale - (killedCount * 25));
+        results.push(`💔 MORALE -${killedCount * 25}`);
+      }
+      
+      state.km = Math.max(0, state.km - rand(15, 25));
+      results.push("The squad was forced to fall back in chaos and confusion.");
+      
+      return results;
+    }
+    
+    const flankSuccess = Math.random() < 0.6;
+    
+    if (flankSuccess) {
+      // SUCCESS: Excellent tactical execution
+      state.ammo -= 4;
+      results.push("✅ Flanking maneuver executed perfectly! Used 4 ammo.");
+      results.push("🎯 The enemy scattered in confusion!");
+      
+      // Low casualty rate on success
+      let killedCount = 0;
+      aliveSoldiers().forEach(s => {
+        if (Math.random() < (ev.woundChance * 0.3)) {
+          const dmg = rand(8, 18);
+          s.health = Math.max(0, s.health - dmg);
+          s.wounds++;
+          if (s.health <= 0) { 
+            s.alive = false; 
+            s.status = 'KIA'; 
+            killedCount++;
+            results.push(`💀 ${s.name} was killed in action.`); 
+          }
+          else { 
+            s.status = 'wounded'; 
+            results.push(`🩸 ${s.name} took a hit (-${dmg} HP).`); 
+          }
+        }
+      });
+      
+      if (killedCount > 0) {
+        state.morale = Math.max(0, state.morale - (killedCount * 20));
+        results.push(`💔 MORALE -${killedCount * 20}`);
+      }
+      
+      state.km += rand(12, 20);
+      results.push("Gained significant ground during the pursuit.");
+      
+    } else {
+      // FAILURE: The ambush backfires
+      state.ammo -= 8;
+      results.push("❌ The flanking maneuver was detected! Used 8 ammo.");
+      results.push("⚠️ The enemy turned the tables!");
+      
+      // High casualty rate on failure
+      let killedCount = 0;
+      aliveSoldiers().forEach(s => {
+        if (Math.random() < (ev.woundChance * 1.6)) {
+          const dmg = rand(35, 65);
+          s.health = Math.max(0, s.health - dmg);
+          s.wounds++;
+          if (s.health <= 0) { 
+            s.alive = false; 
+            s.status = 'KIA'; 
+            killedCount++;
+            results.push(`💀 ${s.name} was killed in action.`); 
+          }
+          else { 
+            s.status = 'wounded'; 
+            results.push(`🩸 ${s.name} took a hit (-${dmg} HP).`); 
+          }
+        }
+      });
+      
+      if (ev.killChance) {
+        aliveSoldiers().forEach(s => {
+          if (Math.random() < (ev.killChance * 0.25)) { 
+            s.alive=false; 
+            s.health=0; 
+            s.status='KIA'; 
+            killedCount++;
+            results.push(`💀 ${s.name} was killed in action.`); 
+          }
+        });
+      }
+      
+      if (killedCount > 0) {
+        state.morale = Math.max(0, state.morale - (killedCount * 20));
+        results.push(`💔 MORALE -${killedCount * 20}`);
+      }
+      
+      state.km = Math.max(0, state.km - rand(5, 15));
+      results.push("The squad was forced to retreat in disarray.");
+    }
+    
+  } else if (tactic === 'retreat') {
+    // Tactical retreat - minimal casualties, loses ground and TIME, morale hit
+    const retreatDays = rand(1, 3);
+    state.day += retreatDays;
+    state.km = Math.max(0, state.km - rand(8, 15));
+    results.push(`Retreated to defensive positions. Lost ${retreatDays} day(s) of progress.`);
+    
+    // Consume rations during retreat
+    const consumed = Math.ceil(aliveSoldiers().length * 0.5 * retreatDays);
+    state.rations = Math.max(0, state.rations - consumed);
+    results.push(`Consumed ${consumed} rations during withdrawal.`);
+    
+    // Very low casualty rate but morale suffers heavily
+    let killedCount = 0;
+    aliveSoldiers().forEach(s => {
+      if (Math.random() < (ev.woundChance * 0.15)) {
+        const dmg = rand(8, 20);
+        s.health = Math.max(0, s.health - dmg);
+        s.wounds++;
+        if (s.health <= 0) { 
+          s.alive = false; 
+          s.status = 'KIA'; 
+          killedCount++;
+          results.push(`💀 ${s.name} was killed in action.`); 
+        }
+        else { 
+          s.status = 'wounded'; 
+          results.push(`🩸 ${s.name} took a hit (-${dmg} HP).`); 
+        }
+      }
+    });
+    
+    if (killedCount > 0) {
+      state.morale = Math.max(0, state.morale - (killedCount * 20));
+      results.push(`💔 MORALE -${killedCount * 20}`);
+    }
+    
+    state.morale = Math.max(0, state.morale - rand(18, 28));
+    results.push("The squad's morale plummets from the retreat.");
+    
+    // Reset grace period - 3-4 days before enemy pursuit intensifies
+    retreatGraceCounter = rand(3, 4);
+    results.push(`⏱️ The squad has ${retreatGraceCounter} days before the enemy steps up pursuit.`);
+  }
+  
+  if (state.ammo <= 0) {
+    results.push(`⚠️ Out of ammo!`);
+  }
+  
+  return results;
+}
+
+function processScavengeEvent(ev) {
+  let r = rand(...ev.rations), a = rand(...ev.ammo);
+  
+  // Adjust based on current ammo (rarer at 35+, more common at low)
+  if (state.ammo > 35) {
+    a = Math.max(0, a - rand(1, 2));
+  } else if (state.ammo < 15) {
+    a = Math.min(20, a + rand(1, 3));
+  }
+  
+  // Adjust based on current rations (rarer at 100+, more common at low)
+  if (state.rations > 100) {
+    r = Math.max(0, r - rand(1, 2));
+  } else if (state.rations < 30) {
+    r = Math.min(15, r + rand(1, 2));
+  }
+  
+  state.rations += r; 
+  state.ammo += a;
+  
+  return [`Found ${r} rations and ${a} ammo.`];
+}
+
+// ========== GAME FLOW ==========
+
+function advanceDay() {
+  if (state.gameOver) return;
+  state.day++;
+  state.foragedToday = false; // Reset foraging for new day
+  
+  // Decrement grace counter if active
+  if (retreatGraceCounter > 0) {
+    retreatGraceCounter--;
+  }
+  
+  // Consume rations
+  const alive = aliveSoldiers().length;
+  const consumed = Math.ceil(alive * 0.5);
+  const hadRations = state.rations > 0;
+  state.rations = Math.max(0, state.rations - consumed);
+
+  // Starvation
+  if (state.rations <= 0) {
+    state.morale = Math.max(0, state.morale - 8);
+    aliveSoldiers().forEach(s => { s.health = Math.max(0, s.health - rand(5, 12)); if (s.health <= 0) { s.alive = false; s.status = 'KIA'; } });
+    addLog("⚠️ No rations! The squad is starving.", "danger");
+  }
+
+  // Marching without rations morale penalty
+  if (!hadRations && state.rations <= 0) {
+    state.morale = Math.max(0, state.morale - 3);
+    addLog("Marching on empty stomachs crushes morale.", "warning");
+  }
+
+  // Low morale effects
+  if (state.morale < 20) {
+    aliveSoldiers().forEach(s => { s.health = Math.max(0, s.health - rand(2, 5)); });
+    addLog("Morale is critically low. The men are losing the will to fight.", "warning");
+  }
+
+  // Advance distance based directly on morale
+  // Max morale (100): 13-18 km per day
+  // Mid morale (50): 9-14 km per day
+  // Min morale (0): 6-11 km per day (guaranteed minimum 6 km)
+  // Linear interpolation: minKm=6, maxKm=18
+  const minKm = 6;
+  const maxKm = 18;
+  const baseKm = minKm + ((state.morale / 100) * (maxKm - minKm));
+  const variance = rand(-3, 3);
+  const advance = Math.max(6, Math.round(baseKm + variance));
+  state.km = Math.min(TOTAL_DISTANCE, state.km + advance);
+  addLog(`Advanced ${advance} km. (Morale: ${state.morale} | Consumed ${consumed} rations)`, "move");
+
+  // Heal wounded slightly
+  aliveSoldiers().filter(s => s.status === 'wounded').forEach(s => {
+    s.health = Math.min(100, s.health + rand(1, 3));
+    if (s.health > 60) s.status = 'healthy';
+  });
+
+  // Check landmark
+  checkLandmarks();
+
+  // Roll event - Combat encounters scale with distance (more enemy presence deeper into enemy territory)
+  // Early game (km 0-210): 60% event chance
+  // Mid game (km 210-630): 65% event chance
+  // Late game (km 630+): 70% event chance
+  let eventChance = 0.60;
+  if (state.km > 630) eventChance = 0.70;
+  else if (state.km > 210) eventChance = 0.65;
+  
+  if (Math.random() < eventChance) {
+    const ev = rollEvent();
+    processEvent(ev);
+  } else {
+    addLog("The squad advances without incident.", "neutral");
+    showMarchActions();
+  }
+
+  checkWinLose();
+  renderHUD();
+  renderSquad();
+}
+
+function processEvent(ev) {
+  if (ev.type === 'combat') {
+    addLog(`⚔️ ${ev.text}`, "combat");
+    addLog("Choose your tactic:", "choice");
+    showCombatTactics(ev);
+  } else if (ev.type === 'scavenge') {
+    addLog(`📦 ${ev.text}`, "good");
+    const results = processScavengeEvent(ev);
+    results.forEach(r => addLog(r, 'good'));
+    showMarchActions();
+  } else if (ev.type === 'weather') {
+    addLog(`🌧️ ${ev.text}`, "warning");
+    const results = applyEffect(ev);
+    results.forEach(r => addLog(r, 'warning'));
+    showMarchActions();
+  } else if (ev.type === 'morale') {
+    addLog(`✉️ ${ev.text}`, "good");
+    const results = applyEffect(ev);
+    results.forEach(r => addLog(r, 'good'));
+    showMarchActions();
+  } else if (ev.type === 'disease') {
+    addLog(`🤒 ${ev.text}`, "danger");
+    const results = applyEffect(ev);
+    results.forEach(r => addLog(r, r.includes('died') ? 'danger' : 'warning'));
+    showMarchActions();
+  } else if (ev.type === 'choice') {
+    addLog(`❓ ${ev.text}`, "choice");
+    showChoiceActions(ev.options);
+  } else {
+    addLog(ev.text, "neutral");
+    showMarchActions();
+  }
+}
+
+function makeChoice(optionIdx) {
+  if (!state.pendingChoice) return;
+  const option = state.pendingChoice[optionIdx];
+  addLog(`Chose: ${option.label}`, "neutral");
+  const results = applyEffect(option.effect);
+  results.forEach(r => addLog(r, r.includes('killed') ? 'danger' : r.includes('Found') || r.includes('+') ? 'good' : 'warning'));
+  state.pendingChoice = null;
+  checkWinLose();
+  renderHUD();
+  renderSquad();
+  showMarchActions();
+}
+
+function showCombatTactics(ev) {
+  const tactics = [
+    { label: "Engage ⚔️", desc: "Direct firefight - high ammo, moderate casualties, quick victory" },
+    { label: "Flank 📐", desc: "GAMBLE - 60% success: minimal casualties, gain 12-20 km. Failure: heavy casualties, lose 5-15 km" },
+    { label: "Retreat 🔄", desc: "Tactical retreat - minimize losses, lose ground, morale penalty" }
+  ];
+  
+  state.pendingCombat = ev;
+  const area = document.getElementById('action-buttons');
+  area.innerHTML = tactics.map((t, i) => `
+    <div class="mb-2">
+      <button class="btn-military w-full text-left" onclick="executeCombat(${i})" style="display: flex; justify-content: space-between; align-items: center;">
+        <span>${t.label}</span>
+      </button>
+      <div class="text-[10px] text-[#8a8268] px-3 mt-1">${t.desc}</div>
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+function executeCombat(tacticIdx) {
+  if (!state.pendingCombat) return;
+  const tactics = ['engage', 'flank', 'retreat'];
+  const results = executeCombatTactic(state.pendingCombat, tactics[tacticIdx]);
+  results.forEach(r => addLog(r, r.includes('killed') ? 'danger' : r.includes('❌') ? 'warning' : r.includes('Excellent') ? 'good' : 'warning'));
+  state.pendingCombat = null;
+  checkWinLose();
+  renderHUD();
+  renderSquad();
+  showMarchActions();
+}
+
+function showRestOptions() {
+  if (state.rations <= 0) {
+    addLog("❌ Cannot rest without rations. The squad is too hungry to recover.", "warning");
+    return;
+  }
+  
+  const restOptions = [
+    { days: 5, healing: 20, rationsCost: 10 },
+    { days: 10, healing: 40, rationsCost: 15 },
+    { days: 25, healing: 100, rationsCost: 20 }
+  ];
+  
+  const area = document.getElementById('action-buttons');
+  area.innerHTML = '<div class="mb-2 text-xs text-[#c4a44a] font-bold">HOW MANY DAYS TO REST?</div>';
+  
+  restOptions.forEach((opt, i) => {
+    const canAfford = state.rations >= opt.rationsCost;
+    const disabled = !canAfford ? 'disabled' : '';
+    
+    area.innerHTML += `
+      <button class="btn-military w-full" onclick="executeRest(${opt.days}, ${opt.healing})" ${disabled} style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px;">
+        <span>${opt.days} Days</span>
+        <span class="text-[12px] text-[#7ae87a] font-bold">-${opt.rationsCost} rations</span>
+      </button>
+    `;
+  });
+  
+  area.innerHTML += `<button class="btn-military" onclick="showMarchActions()" style="margin-top: 8px;">Cancel</button>`;
+  lucide.createIcons();
+}
+
+function executeRest(restDays, healingPercent) {
+  let totalRationsConsumed = 0;
+  let cutShort = false;
+  let totalHealing = 0;
+  let totalMoraleGain = 0;
+  
+  // Baseline ration costs for rest periods (squad size: 5 alive soldiers)
+  // 5 days = 10 rations baseline (2 per day)
+  // 10 days = 15 rations baseline (1.5 per day)
+  // 25 days = 20 rations baseline (0.8 per day)
+  const rationsCostMap = { 5: 10, 10: 15, 25: 20 };
+  let totalRationsCost = rationsCostMap[restDays] || 0;
+  
+  // Scale baseline by current squad size (fewer alive soldiers = less food consumed)
+  const squadSize = aliveSoldiers().length;
+  totalRationsCost = Math.ceil(totalRationsCost * (squadSize / 5));
+  
+  const restMessages = [
+    "The squad digs in for the night.",
+    "Finding shelter, the men prepare to rest.",
+    "A brief respite in the campaign.",
+    "The squad settles down to recover.",
+    "The men catch their breath.",
+    "A moment of calm before the storm."
+  ];
+  
+  addLog(pick(restMessages), "neutral");
+  
+  for (let i = 0; i < restDays; i++) {
+    state.day++;
+    const dailyRationCost = Math.ceil(totalRationsCost / restDays);
+    
+    // Check if we have enough rations for this day
+    if (state.rations < dailyRationCost) {
+      addLog(`⚠️ Rations ran out on day ${i + 1}. Rest was cut short.`, "warning");
+      cutShort = true;
+      break;
+    }
+    
+    state.rations -= dailyRationCost;
+    totalRationsConsumed += dailyRationCost;
+    
+    // Healing is distributed across the days
+    const healPerDay = healingPercent / restDays;
+    const variance = rand(-5, 5);
+    let healAmount = Math.max(1, Math.round(healPerDay + variance));
+    
+    totalHealing += healAmount;
+    aliveSoldiers().forEach(s => {
+      s.health = Math.min(100, s.health + healAmount);
+      if (s.health > 65 && s.status === 'wounded') s.status = 'healthy';
+    });
+    
+    // Morale recovery — stronger early rest, modest later
+    let moraleRecovery = i < restDays / 2 ? rand(2, 4) : rand(1, 2);
+    if (state.morale < 30) moraleRecovery = Math.max(moraleRecovery, rand(1, 3));
+    
+    totalMoraleGain += moraleRecovery;
+    state.morale = Math.min(100, state.morale + moraleRecovery);
+  }
+  
+  // Varied outcome messages based on recovery
+  let message = '';
+  const daysActuallyRested = restDays;
+  
+  if (cutShort) {
+    const outcomes = [
+      `⚠️ Rested for ${daysActuallyRested} days. Rations gave out before full recovery. (+${totalHealing} HP, +${totalMoraleGain} morale)`,
+      `⚠️ The squad rested ${daysActuallyRested} days before supplies ran dry. Partial recovery achieved. (+${totalHealing} HP, +${totalMoraleGain} morale)`,
+      `⚠️ After ${daysActuallyRested} days, the food ran out. The men are in better shape, but still weary. (+${totalHealing} HP, +${totalMoraleGain} morale)`
+    ];
+    message = pick(outcomes);
+  } else {
+    const outcomes = [
+      `🏕️ Rested ${restDays} days. The squad recovers some strength.`,
+      `🏕️ After ${restDays} days of rest, the men feel refreshed.`,
+      `🏕️ ${restDays}-day rest period ends. The squad is ready to move on.`,
+      `🏕️ The squad spends ${restDays} days recovering. Wounds heal, spirits lift.`
+    ];
+    message = pick(outcomes);
+  }
+  
+  addLog(message, cutShort ? "warning" : "good");
+  checkWinLose();
+  renderHUD();
+  renderSquad();
+  showMarchActions();
+}
+
+function forage() {
+  if (state.foragedToday) {
+    addLog("❌ Already foraged today. The area has been picked clean.", "warning");
+    return;
+  }
+
+  state.foragedToday = true;
+  const forageDays = rand(3, 7);
+  let totalRations = 0;
+  let totalAmmo = 0;
+  
+  for (let i = 0; i < forageDays; i++) {
+    state.day++;
+    let found = rand(1, 5);
+    
+    // Adjust rations based on current level (rarer at 100+, more common at low)
+    if (state.rations > 100) {
+      found = Math.max(0, found - rand(0, 1));
+    } else if (state.rations < 30) {
+      found = Math.min(8, found + rand(1, 2));
+    }
+    totalRations += Math.ceil(found * 1.85);
+    
+    // Better ammo find chance and higher amounts (85% increase)
+    if (Math.random() < 0.25) {
+      let a = Math.ceil(rand(1, 2) * 1.85);
+      
+      // Adjust ammo based on current level (rarer at 35+, more common at low)
+      if (state.ammo > 35) {
+        a = Math.max(0, a - rand(0, 1));
+      } else if (state.ammo < 15) {
+        a = Math.min(6, a + rand(1, 2));
+      }
+      
+      totalAmmo += a;
+    }
+    
+    // Patrol encounter chance (reduced to 2%)
+    if (Math.random() < 0.02) {
+      addLog("⚠️ Encountered enemy patrol while foraging!", "combat");
+      const combatEvent = { 
+        text: "Enemy soldiers stumble upon your foraging party!",
+        ammoCost: [4, 10], 
+        woundChance: 0.3, 
+        killChance: 0.08 
+      };
+      state.pendingCombat = combatEvent;
+      addLog("Choose your tactic:", "choice");
+      showCombatTactics(combatEvent);
+      return; // Exit foraging, show combat options
+    }
+  }
+  
+  state.rations += totalRations;
+  state.ammo += totalAmmo;
+  
+  let message = `🔍 Foraged for ${forageDays} day(s) and found ${totalRations} rations and ${totalAmmo} ammo.`;
+  addLog(message, "good");
+  
+  checkWinLose();
+  renderHUD();
+  renderSquad();
+  showMarchActions();
+}
+
+function checkLandmarks() {
+  for (let i = state.landmarkIdx + 1; i < LANDMARKS.length; i++) {
+    if (state.km >= LANDMARKS[i].km) {
+      state.landmarkIdx = i;
+      addLog(`🏛️ Reached ${LANDMARKS[i].name}!`, "landmark");
+      // Landmark bonus
+      const rBonus = rand(2, 5), aBonus = rand(1, 2);
+      state.rations += rBonus; state.ammo += aBonus;
+      state.morale = Math.min(100, state.morale + rand(5, 10));
+      addLog(`Resupplied: +${rBonus} rations, +${aBonus} ammo. Morale boosted.`, "good");
+    }
+  }
+}
+
+function checkWinLose() {
+  if (state.gameOver) return;
+  
+  // Check if war ended (May 8, 1945)
+  const currentDate = new Date(1944, 5, 6);
+  currentDate.setDate(currentDate.getDate() + state.day);
+  const warEndDate = new Date(1945, 4, 8); // May 8, 1945
+  
+  if (currentDate >= warEndDate && state.km < TOTAL_DISTANCE) {
+    state.gameOver = true;
+    showGameOver(false, "May 8, 1945 — The war in Europe has ended. Your squad did not reach Berlin in time. The campaign is over.");
+    return;
+  }
+  
+  if (aliveSoldiers().length === 0) {
+    state.gameOver = true;
+    showGameOver(false, "Your entire squad has been lost. The road to Berlin claims another group of brave soldiers.");
+    return;
+  }
+  if (state.km >= TOTAL_DISTANCE) {
+    state.gameOver = true;
+    showGameOver(true, `${aliveSoldiers().length} of 5 soldiers survived the journey from Normandy to Berlin.`);
+  }
+}
+
+// ========== RENDERING ==========
+function addLog(text, type = 'neutral') {
+  state.log.push({ text, type, day: state.day });
+  const el = document.getElementById('event-log');
+  const colors = { combat: '#c44a4a', danger: '#c44a4a', warning: '#c4a44a', good: '#5a8a3a', landmark: '#c4a44a', move: '#6b8a5a', neutral: '#8a8268', choice: '#7a8ac4' };
+  const div = document.createElement('div');
+  div.className = 'log-entry anim-fade';
+  div.style.borderColor = colors[type] || colors.neutral;
+  const location = getCurrentLandmark().name;
+  div.innerHTML = `<span class="text-[10px] text-[#4a4a3a]">Day ${state.day} • ${location}</span><br><span class="text-sm" style="color:${colors[type]||colors.neutral}">${text}</span>`;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+function renderHUD() {
+  document.getElementById('hud-date').textContent = getDate();
+  document.getElementById('hud-location').textContent = getCurrentLandmark().name;
+  document.getElementById('hud-distance').textContent = `${state.km} / ${TOTAL_DISTANCE} km`;
+  document.getElementById('hud-rations').innerHTML = `<i data-lucide="package" class="inline w-3 h-3 mr-1"></i>Rations: ${state.rations}`;
+  document.getElementById('hud-ammo').innerHTML = `<i data-lucide="zap" class="inline w-3 h-3 mr-1"></i>Ammo: ${state.ammo}`;
+  document.getElementById('hud-morale').innerHTML = `<i data-lucide="heart" class="inline w-3 h-3 mr-1"></i>Morale: ${state.morale}`;
+  lucide.createIcons();
+}
+
+function renderMap() {
+  const mapContainer = document.getElementById('campaign-map');
+  if (state.screen !== 'game') {
+    mapContainer.classList.add('hidden');
+    return;
+  }
+  mapContainer.classList.remove('hidden');
+  
+  const group = document.getElementById('landmarks-group');
+  group.innerHTML = '';
+  
+  // Scale: 10px per km (1050km = 1040px range from 10 to 1040)
+  const scale = 1030 / TOTAL_DISTANCE;
+  const squadX = 10 + (state.km * scale);
+  
+  // Render landmarks
+  LANDMARKS.forEach((lm, idx) => {
+    const x = 10 + (lm.km * scale);
+    const isReached = state.km >= lm.km;
+    const color = isReached ? '#5a8a3a' : '#8a8268';
+    
+    // Landmark marker
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', x);
+    circle.setAttribute('cy', 50);
+    circle.setAttribute('r', '4');
+    circle.setAttribute('fill', color);
+    circle.setAttribute('stroke', '#e8e0c8');
+    circle.setAttribute('stroke-width', '1');
+    circle.style.cursor = 'pointer';
+    
+    // Add hover title
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+    title.textContent = lm.name;
+    circle.appendChild(title);
+    
+    group.appendChild(circle);
+  });
+  
+  // Update squad position with smooth animation
+  const squadPos = document.getElementById('squad-position');
+  squadPos.style.transition = 'cx 1s ease-in-out';
+  squadPos.setAttribute('cx', squadX);
+}
+
+function toggleMap() {
+  const modal = document.getElementById('map-modal');
+  modal.classList.toggle('hidden');
+  if (!modal.classList.contains('hidden')) {
+    updateMap();
+  }
+}
+
+function updateMap() {
+  // Update progress display
+  document.getElementById('map-progress').textContent = `${state.km} / 1,050 km`;
+  
+  // Smooth animation of squad position along the route
+  // Route: Normandy (100,180) → Paris (150,250) → Rhine (520,220) → Berlin (650,150)
+  const waypoints = [
+    { km: 0, x: 100, y: 180 },
+    { km: 210, x: 150, y: 250 },
+    { km: 630, x: 520, y: 220 },
+    { km: 1050, x: 650, y: 150 }
+  ];
+  
+  let squadX = 100, squadY = 180;
+  
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    if (state.km >= waypoints[i].km && state.km <= waypoints[i + 1].km) {
+      const segment = waypoints[i + 1].km - waypoints[i].km;
+      const progress = (state.km - waypoints[i].km) / segment;
+      squadX = waypoints[i].x + (waypoints[i + 1].x - waypoints[i].x) * progress;
+      squadY = waypoints[i].y + (waypoints[i + 1].y - waypoints[i].y) * progress;
+      break;
+    }
+  }
+  
+  const squadDot = document.getElementById('squad-dot');
+  const squadPulse = document.getElementById('squad-pulse');
+  
+  squadDot.style.transition = 'cx 0.8s ease, cy 0.8s ease';
+  squadDot.setAttribute('cx', squadX);
+  squadDot.setAttribute('cy', squadY);
+  
+  squadPulse.setAttribute('cx', squadX);
+  squadPulse.setAttribute('cy', squadY);
+}
+
+
+function renderSquad() {
+  const container = document.getElementById('squad-roster');
+  state.soldiers.forEach((s, i) => {
+    let el = container.querySelector(`[data-soldier="${i}"]`);
+    if (!el) {
+      el = document.createElement('div');
+      el.dataset.soldier = i;
+      el.className = 'mb-3 p-2 rounded bg-[#2a2a20] border border-[#333328]';
+      container.appendChild(el);
+    }
+    const hpColor = s.health > 60 ? '#5a8a3a' : s.health > 30 ? '#c4a44a' : '#c44a4a';
+    const statusBadge = !s.alive ? '<span class="text-[10px] bg-[#4a1515] text-[#c44a4a] px-1 rounded">KIA</span>' :
+      s.status === 'wounded' ? '<span class="text-[10px] bg-[#4a3a15] text-[#c4a44a] px-1 rounded">WND</span>' :
+      '<span class="text-[10px] bg-[#1a3a1a] text-[#5a8a3a] px-1 rounded">OK</span>';
+    el.innerHTML = `
+      <div class="flex justify-between items-center mb-1">
+        <span class="text-xs font-bold ${!s.alive?'line-through opacity-40':''}">${s.rank} ${s.name.split('. ')[1]||s.name}</span>
+        ${statusBadge}
+      </div>
+      <div class="bg-[#1a1a14] rounded-full overflow-hidden h-[6px]">
+        <div class="health-bar" style="width:${s.health}%;background:${hpColor}"></div>
+      </div>
+      <div class="text-[10px] text-[#6b6650] mt-1">HP: ${s.health} ${s.wounds?'| Wounds: '+s.wounds:''}</div>
+    `;
+    el.style.opacity = s.alive ? '1' : '0.35';
+  });
+}
+
+function showMarchActions() {
+  const area = document.getElementById('action-buttons');
+  if (state.gameOver) { area.innerHTML = ''; return; }
+  area.innerHTML = `
+    <button class="btn-military" onclick="advanceDay()"><i data-lucide="map" class="inline w-4 h-4 mr-1"></i>March</button>
+    <button class="btn-military" onclick="showRestOptions()"><i data-lucide="moon" class="inline w-4 h-4 mr-1"></i>Rest</button>
+    <button class="btn-military" onclick="forage()"><i data-lucide="search" class="inline w-4 h-4 mr-1"></i>Forage</button>
+  `;
+  lucide.createIcons();
+}
+
+function showChoiceActions(options) {
+  state.pendingChoice = options;
+  const area = document.getElementById('action-buttons');
+  area.innerHTML = options.map((o, i) => `<button class="btn-military" onclick="makeChoice(${i})">${o.label}</button>`).join('');
+}
+
+function showGameOver(won, text) {
+  document.getElementById('screen-game').classList.add('hidden');
+  document.getElementById('screen-gameover').classList.remove('hidden');
+  document.getElementById('gameover-icon').textContent = won ? '🏆' : '⚔️';
+  document.getElementById('gameover-title').textContent = won ? 'Victory in Europe!' : 'Campaign Lost';
+  document.getElementById('gameover-text').textContent = text;
+  const survivors = aliveSoldiers();
+  document.getElementById('gameover-stats').innerHTML = `
+    Days: ${state.day} | Distance: ${state.km} km | Survivors: ${survivors.length}/5<br>
+    ${survivors.map(s => `${s.name} (${s.health} HP)`).join(' • ') || 'No survivors'}
+  `;
+}
+
+function startGame() {
+  initState();
+  state.screen = 'game';
+  const nameInput = document.getElementById('input-squad-name');
+  const squadName = nameInput.value.trim() || 'Baker Squad';
+  document.getElementById('hud-squad-name').textContent = squadName;
+
+  document.getElementById('screen-title').classList.add('hidden');
+  document.getElementById('screen-gameover').classList.add('hidden');
+  document.getElementById('screen-game').classList.remove('hidden');
+  document.getElementById('event-log').innerHTML = '';
+  document.getElementById('squad-roster').innerHTML = '';
+
+  addLog("🏖️ June 6, 1944 — D-Day. The landing craft doors drop. Your squad hits Omaha Beach under heavy fire.", "landmark");
+  addLog("Mission: Advance from Normandy to Berlin. Keep your squad alive.", "neutral");
+
+  renderHUD();
+  renderSquad();
+  showMarchActions();
+}
+
+function resetGame() {
+  state.screen = 'title';
+  document.getElementById('screen-gameover').classList.add('hidden');
+  document.getElementById('screen-game').classList.add('hidden');
+  document.getElementById('screen-title').classList.remove('hidden');
+}
+
+// ========== ELEMENT SDK ==========
+const defaultConfig = {
+  game_title: 'Road to Berlin',
+  squad_name: 'Baker Squad',
+  background_color: '#1a1a14',
+  surface_color: '#222218',
+  text_color: '#e8e0c8',
+  accent_color: '#4a5d23',
+  highlight_color: '#c4a44a',
+  font_family: 'IBM Plex Mono',
+  font_size: 14
+};
+
+function applyConfig(config) {
+  const t = config.game_title || defaultConfig.game_title;
+  const el = document.getElementById('main-title');
+  if (el) el.textContent = t;
+
+  const sn = config.squad_name || defaultConfig.squad_name;
+  const inp = document.getElementById('input-squad-name');
+  if (inp && !inp.matches(':focus')) inp.value = sn;
+  const hudSn = document.getElementById('hud-squad-name');
+  if (hudSn) hudSn.textContent = sn;
+
+  document.body.style.backgroundColor = config.background_color || defaultConfig.background_color;
+  const topBar = document.getElementById('top-bar');
+  if (topBar) topBar.style.backgroundColor = config.surface_color || defaultConfig.surface_color;
+
+  const textColor = config.text_color || defaultConfig.text_color;
+  document.body.style.color = textColor;
+
+  const font = config.font_family || defaultConfig.font_family;
+  const baseSize = config.font_size || defaultConfig.font_size;
+  document.body.style.fontFamily = `${font}, 'IBM Plex Mono', monospace`;
+  document.body.style.fontSize = `${baseSize}px`;
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => applyConfig(config),
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+      { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+      { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+      { get: () => config.accent_color || defaultConfig.accent_color, set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } },
+      { get: () => config.highlight_color || defaultConfig.highlight_color, set: (v) => { config.highlight_color = v; window.elementSdk.setConfig({ highlight_color: v }); } }
+    ],
+    borderables: [],
+    fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+    fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } }
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ['game_title', config.game_title || defaultConfig.game_title],
+    ['squad_name', config.squad_name || defaultConfig.squad_name],
+    ['soldier_1', getSoldierNames()[0]],
+    ['soldier_2', getSoldierNames()[1]],
+    ['soldier_3', getSoldierNames()[2]],
+    ['soldier_4', getSoldierNames()[3]],
+    ['soldier_5', getSoldierNames()[4]]
+  ])
+});
+
+document.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); });
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9fb477f172d1cb86',t:'MTc3ODcwNDcyNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
